@@ -1,0 +1,15 @@
+upstream users {
+    server 127.0.0.1:@USERS@;
+}
+
+upstream catalog {
+    server 127.0.0.1:@CATALOG@;
+}
+
+upstream promotions {
+    server 127.0.0.1:@PROMOTIONS@;
+}
+
+upstream publication {
+    server 127.0.0.1:@PUBLICATION@;
+}

@@ -1,0 +1,31 @@
+worker_processes 1;
+pid nginx.pid;
+error_log logs/error.log;
+
+events {
+    worker_connections 256;
+}
+
+http {
+    access_log off;
+    types { text/html html; text/css css; application/javascript js; }
+    keepalive_timeout 30;
+    gzip on;
+    gzip_vary on;
+    gzip_types text/css application/javascript application/json;
+
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+
+    include conf.d/upstreams.conf;
+
+    server {
+        listen @BIND@:@PORT@;
+        root "@STATIC@";
+        index index.html;
+        add_header Cache-Control "no-store" always;
+        include conf.d/locations.conf;
+    }
+}

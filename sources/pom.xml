@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>ru.lipa</groupId>
+        <artifactId>restaurant</artifactId>
+        <version>2.0.0</version>
+    </parent>
+    <artifactId>sources</artifactId>
+    <name>Menu persistence models</name>
+    <packaging>jar</packaging>
+    <dependencies>
+        <dependency><groupId>jakarta.persistence</groupId><artifactId>jakarta.persistence-api</artifactId></dependency>
+    </dependencies>
+</project>

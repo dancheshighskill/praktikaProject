@@ -1,0 +1,16 @@
+**
+!users/
+!catalog/
+!promotions/
+!publication/
+!*/target/
+!*/target/*.jar
+!frontend/
+!frontend/dist/
+!frontend/dist/**
+!docker/
+!docker/*.Dockerfile
+!nginx/
+!nginx/config/
+!nginx/config/**
+!docker/init-databases.sh

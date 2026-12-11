@@ -1,0 +1,35 @@
+spring:
+  application:
+    name: publication
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: none
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+    hikari:
+      maximum-pool-size: 5
+  sql:
+    init:
+      mode: always
+      separator: "^^^ END OF SCRIPT ^^^"
+      encoding: UTF-8
+  jackson:
+    deserialization:
+      accept-float-as-int: false
+server:
+  address: 127.0.0.1
+  port: ${SERVICE_PORT:18004}
+  error:
+    include-message: never
+
+modules:
+  users:
+    session: "${USERS_URL:http://127.0.0.1:18001}/api/session"
+  catalog:
+    snapshot: "${CATALOG_URL}/internal/catalog"
+    categories: "${CATALOG_URL}/api/categories"
+  promotions:
+    active: "${PROMOTIONS_URL}/internal/active"

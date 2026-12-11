@@ -1,0 +1,82 @@
+name: cafe-menu
+services:
+  db:
+    image: cafe-menu/db:2.1.0
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      USERS_DB_PASSWORD: ${USERS_DB_PASSWORD:?Set USERS_DB_PASSWORD in .env}
+      CATALOG_DB_PASSWORD: ${CATALOG_DB_PASSWORD:?Set CATALOG_DB_PASSWORD in .env}
+      PROMOTIONS_DB_PASSWORD: ${PROMOTIONS_DB_PASSWORD:?Set PROMOTIONS_DB_PASSWORD in .env}
+      PUBLICATION_DB_PASSWORD: ${PUBLICATION_DB_PASSWORD:?Set PUBLICATION_DB_PASSWORD in .env}
+    volumes:
+      - restaurant-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+  users:
+    image: cafe-menu/users:2.1.0
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SERVER_ADDRESS: 0.0.0.0
+      SERVICE_PORT: "8080"
+      DB_URL: jdbc:postgresql://db:5432/users_db
+      DB_USER: lipa_users
+      DB_PASSWORD: ${USERS_DB_PASSWORD:?Set USERS_DB_PASSWORD in .env}
+      MENU_MANAGER_PASSWORD: ${MENU_MANAGER_PASSWORD:?Set MENU_MANAGER_PASSWORD in .env}
+  catalog:
+    image: cafe-menu/catalog:2.1.0
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SERVER_ADDRESS: 0.0.0.0
+      SERVICE_PORT: "8080"
+      DB_URL: jdbc:postgresql://db:5432/catalog_db
+      DB_USER: lipa_catalog
+      DB_PASSWORD: ${CATALOG_DB_PASSWORD:?Set CATALOG_DB_PASSWORD in .env}
+      USERS_URL: http://users:8080
+  promotions:
+    image: cafe-menu/promotions:2.1.0
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SERVER_ADDRESS: 0.0.0.0
+      SERVICE_PORT: "8080"
+      DB_URL: jdbc:postgresql://db:5432/promotion_db
+      DB_USER: lipa_promotions
+      DB_PASSWORD: ${PROMOTIONS_DB_PASSWORD:?Set PROMOTIONS_DB_PASSWORD in .env}
+      USERS_URL: http://users:8080
+      CATALOG_URL: http://catalog:8080
+  publication:
+    image: cafe-menu/publication:2.1.0
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SERVER_ADDRESS: 0.0.0.0
+      SERVICE_PORT: "8080"
+      DB_URL: jdbc:postgresql://db:5432/menu_db
+      DB_USER: lipa_publication
+      DB_PASSWORD: ${PUBLICATION_DB_PASSWORD:?Set PUBLICATION_DB_PASSWORD in .env}
+      USERS_URL: http://users:8080
+      CATALOG_URL: http://catalog:8080
+      PROMOTIONS_URL: http://promotions:8080
+  web:
+    image: cafe-menu/web:2.1.0
+    restart: unless-stopped
+    ports:
+      - "${MENU_PORT:-8088}:8080"
+    depends_on: [users, catalog, promotions, publication]
+volumes:
+  restaurant-data:
